@@ -28,7 +28,7 @@ export default function ResultsList({ items, onSelect, selectedId }) {
             <div className="text-sm"><strong>To:</strong> {log.recipient}</div>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            <div className="flex-1">{new Date(log.date).toLocaleString()}</div>
+            <div className="flex-1">{log.date ? new Date(log.date).toLocaleString() : (log.sourceFile || '')}</div>
             <div className={`px-2 py-1 rounded-full text-xs ${
               log.status === 'Error' 
                 ? 'bg-red-50 text-red-800' 

@@ -4,6 +4,7 @@ export default function SearchForm({ onSearch, onClear }) {
   const [sender, setSender] = useState('');
   const [recipient, setRecipient] = useState('');
   const [date, setDate] = useState('');
+  const [dateText, setDateText] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [delayThreshold, setDelayThreshold] = useState(''); // min minutes – show logs with delay ≥ this
@@ -17,19 +18,21 @@ export default function SearchForm({ onSearch, onClear }) {
       setError('Enter sender or recipient');
       return;
     }
-    // If date is provided, at least one of startTime or endTime must be provided
-    if (date && !startTime && !endTime) {
-      setError('If date is selected, provide at least start time or end time');
+    if (recipient.trim() && !date.trim() && !dateText.trim()) {
+      setError('Date is required when searching by recipient');
       return;
     }
+    // Date can be used alone (backend filters by date); time range is optional client filter
     const delayMin = delayThreshold.trim() ? parseInt(delayThreshold, 10) : null;
-    onSearch({ sender: sender.trim(), recipient: recipient.trim(), date, startTime, endTime, direction, delayThreshold: delayMin });
+    const dateParam = (dateText && dateText.trim()) ? dateText.trim() : date;
+    onSearch({ sender: sender.trim(), recipient: recipient.trim(), date: dateParam, startTime, endTime, direction, delayThreshold: delayMin });
   };
 
   const handleClear = () => {
     setSender('');
     setRecipient('');
     setDate('');
+    setDateText('');
     setStartTime('');
     setEndTime('');
     setDelayThreshold('');
@@ -46,7 +49,7 @@ export default function SearchForm({ onSearch, onClear }) {
     <form className="block" onSubmit={handleSubmit}>
       <div className="flex gap-3 mb-2">
         <label className="flex-1 flex flex-col text-sm text-gray-700">
-          Sender
+          Sender (optional)
           <input 
             className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500" 
             value={sender} 
@@ -55,7 +58,7 @@ export default function SearchForm({ onSearch, onClear }) {
           />
         </label>
         <label className="flex-1 flex flex-col text-sm text-gray-700">
-          Recipient
+          Recipient (optional, requires date)
           <input 
             className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500" 
             value={recipient} 
@@ -74,24 +77,37 @@ export default function SearchForm({ onSearch, onClear }) {
             value={date} 
             onChange={(e) => setDate(e.target.value)} 
           />
+          <input 
+            type="text" 
+            className="mt-1 px-2 py-1.5 text-sm border border-gray-200 rounded placeholder-gray-400" 
+            placeholder="or 29/01, 29-01" 
+            value={dateText} 
+            onChange={(e) => setDateText(e.target.value)} 
+          />
         </label>
         <div className="flex-1 flex gap-3">
           <label className="flex-1 flex flex-col text-sm text-gray-700">
-            Start time
+            Start time (HH:MM:SS)
             <input 
-              type="time" 
-              className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500" 
+              type="text" 
+              className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500 font-mono text-sm" 
               value={startTime} 
-              onChange={(e) => setStartTime(e.target.value)} 
+              onChange={(e) => setStartTime(e.target.value)}
+              placeholder="00:00:00"
+              pattern="^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$"
+              title="24-hour format: 00:00:00 to 23:59:59"
             />
           </label>
           <label className="flex-1 flex flex-col text-sm text-gray-700">
-            End time
+            End time (HH:MM:SS)
             <input 
-              type="time" 
-              className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500" 
+              type="text" 
+              className="mt-1.5 px-2.5 py-2 border border-gray-300 rounded-md focus:outline-none focus:border-blue-500 font-mono text-sm" 
               value={endTime} 
-              onChange={(e) => setEndTime(e.target.value)} 
+              onChange={(e) => setEndTime(e.target.value)}
+              placeholder="23:59:59"
+              pattern="^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$"
+              title="24-hour format: 00:00:00 to 23:59:59"
             />
           </label>
         </div>

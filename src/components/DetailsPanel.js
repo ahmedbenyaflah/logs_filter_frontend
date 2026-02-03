@@ -21,19 +21,40 @@ export default function DetailsPanel({ log }) {
       <div className="mb-2 text-sm">
         <strong>To:</strong> {log.recipient}
       </div>
-      <div className="mb-2 text-sm">
-        <strong>Date:</strong> {new Date(log.date).toLocaleString()}
-      </div>
-      <div className="mb-2 text-sm">
-        <strong>Delay:</strong> {log.delayMinutes} {log.delayMinutes === 1 ? 'minute' : 'minutes'}
-      </div>
-      <div className="mb-2 text-sm">
-        <strong>Time period (delay):</strong> {log.startTime} – {log.endTime}
-      </div>
-      <div className="mb-2 text-sm">
-        <strong>Server path:</strong>
-        <div className="text-gray-900 mt-1.5">{log.serverPath.join(' → ')}</div>
-      </div>
+      {log.date && (
+        <div className="mb-2 text-sm">
+          <strong>Date:</strong> {new Date(log.date).toLocaleString()}
+        </div>
+      )}
+      {log.dequeuerLine && (
+        <div className="mb-2 text-sm">
+          <strong>DEQUEUER line:</strong>
+          <pre className="mt-1 p-2 bg-gray-50 border border-gray-200 rounded text-xs overflow-x-auto font-mono whitespace-pre-wrap break-all">
+            {log.dequeuerLine}
+          </pre>
+        </div>
+      )}
+      {(log.server || log.sourceFile) && (
+        <div className="mb-2 text-sm">
+          <strong>Source:</strong> {[log.server, log.sourceFile].filter(Boolean).join(' / ')}
+        </div>
+      )}
+      {log.delayMinutes != null && log.delayMinutes > 0 && (
+        <div className="mb-2 text-sm">
+          <strong>Delay:</strong> {log.delayMinutes} {log.delayMinutes === 1 ? 'minute' : 'minutes'}
+        </div>
+      )}
+      {(log.startTime || log.endTime) && (
+        <div className="mb-2 text-sm">
+          <strong>Time period:</strong> {log.startTime || '—'} – {log.endTime || '—'}
+        </div>
+      )}
+      {log.serverPath && log.serverPath.length > 0 && (
+        <div className="mb-2 text-sm">
+          <strong>Server path:</strong>
+          <div className="text-gray-900 mt-1.5">{log.serverPath.join(' → ')}</div>
+        </div>
+      )}
       {log.status === 'Error' && (
         <div className="bg-red-50 border border-red-200 p-2 rounded-md space-y-2">
           <div>
