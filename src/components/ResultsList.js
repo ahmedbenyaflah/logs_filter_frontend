@@ -1,16 +1,22 @@
 import React from 'react';
 
 export default function ResultsList({ items, onSelect, selectedId }) {
+  const count = items?.length ?? 0;
   if (!items || items.length === 0) {
     return (
-      <div className="border border-dashed border-gray-200 rounded-lg text-gray-500 min-h-[120px] flex items-center justify-center text-sm">
-        No results found
+      <div className="border border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col">
+        <div className="px-3 py-2 border-b border-gray-100 text-sm text-gray-600">0 log(s) displayed</div>
+        <div className="text-gray-500 flex-1 flex items-center justify-center text-sm">No results found</div>
       </div>
     );
   }
 
   return (
-    <aside className="bg-white border border-gray-200 rounded-lg p-2 max-h-[60vh] overflow-auto">
+    <aside className="bg-white border border-gray-200 rounded-lg overflow-hidden flex flex-col max-h-[60vh]">
+      <div className="px-3 py-2 border-b border-gray-100 text-sm text-gray-600 shrink-0">
+        {count.toLocaleString()} log(s) displayed
+      </div>
+      <div className="p-2 overflow-auto flex-1">
       {items.map((log) => (
         <div
           key={log.id}
@@ -45,6 +51,7 @@ export default function ResultsList({ items, onSelect, selectedId }) {
           </div>
         </div>
       ))}
+      </div>
     </aside>
   );
 }
