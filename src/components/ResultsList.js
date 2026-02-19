@@ -17,40 +17,57 @@ export default function ResultsList({ items, onSelect, selectedId }) {
         {count.toLocaleString()} log(s) displayed
       </div>
       <div className="p-2 overflow-auto flex-1">
-      {items.map((log) => (
-        <div
-          key={log.id}
-          className={`p-2.5 rounded-md cursor-pointer border border-transparent mb-2 ${
-            selectedId === log.id 
-              ? 'shadow-[0_0_0_2px_rgba(11,116,255,0.12)] border-blue-200' 
-              : 'hover:bg-gray-50'
-          }`}
-          onClick={() => onSelect(log)}
-          role="button"
-          tabIndex={0}
-        >
+        {items.map((log) => {
+          const isRejectedOrError = log.status === 'Rejected' || log.status === 'Error';
+          const isSelected = selectedId === log.id;
+
+          return (
+            <div
+              key={log.id}
+              className={`p-2.5 rounded-md cursor-pointer border mb-2 transition-colors ${
+                isSelected
+                  ? 'shadow-[0_0_0_2px_rgba(11,116,255,0.12)] border-blue-200 bg-blue-50'
+                  : isRejectedOrError
+                    ? 'border-red-200 bg-red-50/80 hover:bg-red-100'
+                    : 'border-transparent hover:bg-gray-50'
+              }`}
+              onClick={() => onSelect(log)}
+              role="button"
+              tabIndex={0}
+            >
           <div className="flex justify-between gap-2 mb-1.5">
             <div className="text-sm"><strong>From:</strong> {log.sender}</div>
             <div className="text-sm"><strong>To:</strong> {log.recipient}</div>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <div className="flex-1">{log.date ? new Date(log.date).toLocaleString() : (log.sourceFile || '')}</div>
-            <div className={`px-2 py-1 rounded-full text-xs ${
-              log.status === 'Error' 
-                ? 'bg-red-50 text-red-800' 
-                : 'bg-green-50 text-green-800'
-            }`}>
-              {log.status}
+          <div className={`flex items-center gap-2 text-sm ${
+            isRejectedOrError ? 'text-red-800' : 'text-gray-500'
+          }`}>
+            <div className="flex-1">
+              {log.date ? new Date(log.date).toLocaleString() : (log.sourceFile || '')}
+            </div>
+            <div
+              className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                (log.status === 'Rejected' || log.status === 'Error')
+                  ? 'bg-red-50 text-red-700 border border-red-200'
+                  : log.status === 'Pending'
+                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                    : 'bg-green-50 text-green-700 border border-green-200'
+              }`}
+            >
+              {log.status === 'Error' ? 'Rejected' : log.status}
             </div>
             {log.status === 'Error' && log.errorCode && (
               <span className="px-2 py-0.5 rounded text-xs font-mono bg-red-100 text-red-900 border border-red-200" title="SMTP error code">
                 {log.errorCode}
               </span>
             )}
-            <div className="capitalize font-semibold">{log.direction}</div>
+            <div className={`capitalize font-semibold ${isRejectedOrError ? 'text-red-900' : ''}`}>
+              {log.direction}
+            </div>
           </div>
         </div>
-      ))}
+          );
+        })}
       </div>
     </aside>
   );

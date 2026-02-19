@@ -5,7 +5,16 @@ module.exports = {
     "./public/index.html",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        orange: {
+          DEFAULT: '#FF7900',
+          hover: '#E66D00',
+          light: '#FFF5EB',
+          dark: '#CC6100',
+        },
+      },
+    },
   },
   plugins: [],
 }

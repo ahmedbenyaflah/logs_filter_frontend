@@ -22,3 +22,11 @@ html, body, #root {
   height: 100%;
   width: 100%;
 }
+
+/* Orange Telecom styling */
+:root {
+  --orange-primary: #FF7900;
+  --orange-hover: #E66D00;
+  --orange-light: #FFF5EB;
+  --orange-dark: #CC6100;
+}
