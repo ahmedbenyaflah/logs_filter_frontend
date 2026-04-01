@@ -56,3 +56,4 @@ export function getErrorExplanation(code) {
     action: 'Review server logs and contact infrastructure if needed.',
   };
 }
+

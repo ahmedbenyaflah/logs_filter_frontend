@@ -49,8 +49,8 @@ export default function Signup() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-orange-50 to-white px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-orange-600">Email Log Viewer</h1>
-          <p className="text-gray-600 mt-2">Create an account to get started</p>
+          <h1 className="text-3xl font-bold text-orange-600">Email Log Viewer (Elastic)</h1>
+          <p className="text-gray-600 mt-2">Create an account to access the Elasticsearch search UI</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-lg border border-orange-100 p-8">
@@ -116,3 +116,4 @@ export default function Signup() {
     </div>
   );
 }
+

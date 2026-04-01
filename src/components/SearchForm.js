@@ -5,6 +5,10 @@ import ClockTimePicker from './ClockTimePicker';
 export default function SearchForm({ onSearch, onClear }) {
   const [sender, setSender] = useState('');
   const [recipient, setRecipient] = useState('');
+  const [qid, setQid] = useState('');
+  const [status, setStatus] = useState('all');
+  const [minDuration, setMinDuration] = useState('');
+  const [maxDuration, setMaxDuration] = useState('');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
@@ -13,7 +17,6 @@ export default function SearchForm({ onSearch, onClear }) {
   const MAX_TIME_RANGE_MINUTES = MAX_TIME_RANGE_HOURS * 60;
   const parseTimeToMinutes = (t) => {
     if (!t || !t.trim()) return null;
-    // Remove milliseconds if present
     const withoutMs = t.trim().split('.')[0];
     const raw = withoutMs.split(':');
     const h = parseInt(raw[0], 10);
@@ -21,13 +24,14 @@ export default function SearchForm({ onSearch, onClear }) {
     const s = raw.length >= 3 && raw[2].trim() !== '' ? parseInt(raw[2], 10) : 0;
     if (Number.isNaN(h) || h < 0 || h > 23) return null;
     const mn = Number.isNaN(m) ? 0 : Math.max(0, Math.min(59, m));
-    const sn = Number.isNaN(s) ? 0 : Math.max(0, Math.min(59, s));
+    const sec = Number.isNaN(s) ? 0 : Math.max(0, Math.min(59, s));
+    // We only care about minute resolution for the validation logic;
+    // seconds are validated but not used in the range comparison.
+    void sec;
     return h * 60 + mn;
   };
-  /** Normalize time to HH:MM:SS for API. Hour-only → minutes and seconds default to 00 (e.g. 9 → 09:00:00). Strips milliseconds. */
   const toHHMMSS = (t) => {
     if (!t || !t.trim()) return '';
-    // Remove milliseconds if present (e.g., "23:59:59.918" -> "23:59:59")
     const withoutMs = t.trim().split('.')[0];
     const parts = withoutMs.split(':');
     const h = (parts[0] ?? '00').toString().padStart(2, '0');
@@ -39,8 +43,13 @@ export default function SearchForm({ onSearch, onClear }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError('');
-    if (!sender.trim() && !recipient.trim()) {
-      setError('Enter sender or recipient');
+    const hasSenderOrRecipient = sender.trim() || recipient.trim();
+    const hasQid = qid.trim();
+    const hasStatus = status !== 'all';
+    const hasDurationRange = minDuration.trim() || maxDuration.trim();
+
+    if (!hasSenderOrRecipient && !hasQid && !hasStatus && !hasDurationRange) {
+      setError('Enter at least one filter (sender, recipient, QID, status, or duration)');
       return;
     }
     if (!date.trim()) {
@@ -70,12 +79,27 @@ export default function SearchForm({ onSearch, onClear }) {
       setError(`Time range cannot exceed ${MAX_TIME_RANGE_HOURS} hours. Yours is ${Math.floor(diffMin / 60)}h ${diffMin % 60}m.`);
       return;
     }
-    onSearch({ sender: sender.trim(), recipient: recipient.trim(), date: date.trim(), startTime: toHHMMSS(startTime), endTime: toHHMMSS(endTime), direction });
+    onSearch({
+      sender: sender.trim(),
+      recipient: recipient.trim(),
+      qid: qid.trim(),
+      status,
+      minDuration: minDuration.trim(),
+      maxDuration: maxDuration.trim(),
+      date: date.trim(),
+      startTime: toHHMMSS(startTime),
+      endTime: toHHMMSS(endTime),
+      direction,
+    });
   };
 
   const handleClear = () => {
     setSender('');
     setRecipient('');
+    setQid('');
+    setStatus('all');
+    setMinDuration('');
+    setMaxDuration('');
     setDate('');
     setStartTime('');
     setEndTime('');
@@ -103,12 +127,65 @@ export default function SearchForm({ onSearch, onClear }) {
           />
         </label>
         <label className="flex-1 flex flex-col text-sm text-gray-700">
-          Recipient (optional, requires date)
+          Recipient (optional)
           <input 
             className={inputClass}
             value={recipient} 
             onChange={(e) => setRecipient(e.target.value)} 
             placeholder="recipient@example.com" 
+          />
+        </label>
+      </div>
+
+      <div className="flex gap-3 mb-2">
+        <label className="flex-1 flex flex-col text-sm text-gray-700">
+          Queue ID (optional)
+          <input
+            className={inputClass}
+            value={qid}
+            onChange={(e) => setQid(e.target.value)}
+            placeholder="1846344642"
+          />
+        </label>
+        <label className="flex-1 flex flex-col text-sm text-gray-700">
+          Status
+          <select
+            className={inputClass}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="all">All</option>
+            <option value="Success">Success</option>
+            <option value="Failed">Failed</option>
+            <option value="Discarded">Discarded</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="flex gap-3 mb-2">
+        <label className="flex-1 flex flex-col text-sm text-gray-700">
+          Min duration (seconds)
+          <input
+            className={inputClass}
+            type="number"
+            min="0"
+            step="0.001"
+            value={minDuration}
+            onChange={(e) => setMinDuration(e.target.value)}
+            placeholder="e.g. 0"
+          />
+        </label>
+        <label className="flex-1 flex flex-col text-sm text-gray-700">
+          Max duration (seconds)
+          <input
+            className={inputClass}
+            type="number"
+            min="0"
+            step="0.001"
+            value={maxDuration}
+            onChange={(e) => setMaxDuration(e.target.value)}
+            placeholder="e.g. 3600"
           />
         </label>
       </div>
@@ -177,3 +254,4 @@ export default function SearchForm({ onSearch, onClear }) {
     </form>
   );
 }
+

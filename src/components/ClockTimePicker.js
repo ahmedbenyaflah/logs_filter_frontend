@@ -40,7 +40,6 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
       const m = (parts.length >= 2 && String(parts[1]).trim() !== '') ? parseInt(parts[1].split('.')[0], 10) : 0;
       if (!Number.isNaN(h)) setHour(h % 24);
       setMinute(Number.isNaN(m) ? 0 : Math.min(59, Math.floor(m / 5) * 5));
-      // Update input value if not editing and value has seconds/milliseconds
       if (!isEditing && (parts.length > 2 || value.includes('.'))) {
         setInputValue(value);
       }
@@ -64,11 +63,9 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
     const hh = (h ?? hour ?? 0);
     const mm = (m ?? minute ?? 0);
     let str = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-    // Include seconds if provided (even if 0) or if milliseconds are provided
     if (s !== null || ms !== null) {
       const ss = s !== null ? s : 0;
       str += `:${String(ss).padStart(2, '0')}`;
-      // Include milliseconds if provided
       if (ms !== null && ms !== '') {
         str += `.${String(ms).padEnd(3, '0').substring(0, 3)}`;
       }
@@ -90,7 +87,6 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
     setOpen(false);
   };
 
-  // Use the actual value prop if it has seconds/milliseconds, otherwise use hour:minute
   const displayStr = value && value.includes(':') && (value.split(':').length > 2 || value.includes('.'))
     ? value
     : (hour != null && minute != null
@@ -101,7 +97,6 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
   const minutes = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
   const [inputValue, setInputValue] = useState(() => {
-    // Use value prop if available, otherwise construct from hour:minute
     if (value && value.trim() !== '') {
       return value;
     }
@@ -113,17 +108,12 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
   });
 
   useEffect(() => {
-    // Only sync with displayStr if not editing
-    // Always prefer the value prop if it exists and has more detail than displayStr
     if (!isEditing) {
-      // If value prop has seconds/milliseconds, always use it
       if (value && value.includes(':') && (value.split(':').length > 2 || value.includes('.'))) {
         setInputValue(value);
       } else if (value && value.trim() !== '') {
-        // Value prop exists but is just HH:MM, use it
         setInputValue(value);
       } else {
-        // Fall back to displayStr
         setInputValue(displayStr);
       }
     }
@@ -132,22 +122,19 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
   const handleInputChange = (e) => {
     const val = e.target.value;
     setInputValue(val);
-    // Keep isEditing true while user is actively typing
     if (!isEditing) {
       setIsEditing(true);
     }
   };
 
   const validateAndCommit = (val) => {
-    // Validate and format - accepts HH:MM, HH:MM:SS, or HH:MM:SS.mmm
     const timeMatch = val.match(/^(\d{1,2})(?::(\d{1,2}))?(?::(\d{1,2}))?(?:\.(\d{1,3}))?$/);
     if (timeMatch) {
       const h = parseInt(timeMatch[1], 10);
       const m = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
       const s = timeMatch[3] !== undefined ? parseInt(timeMatch[3], 10) : null;
       const ms = timeMatch[4] !== undefined ? timeMatch[4] : null;
-      
-      // Validate hours and minutes
+
       if (Number.isNaN(h) || h < 0 || h >= 24) {
         setInputValue(displayStr);
         return false;
@@ -156,44 +143,33 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
         setInputValue(displayStr);
         return false;
       }
-      // Validate seconds if provided
       if (s !== null && (Number.isNaN(s) || s < 0 || s >= 60)) {
         setInputValue(displayStr);
         return false;
       }
-      
-      // Format the time
+
       let formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      // Include seconds if they were typed (even if 0) or if milliseconds are provided
       if (s !== null || ms !== null) {
         const ss = s !== null ? s : 0;
         formatted += `:${String(ss).padStart(2, '0')}`;
-        // Include milliseconds if provided
         if (ms !== null && ms !== '') {
           formatted += `.${ms.padEnd(3, '0').substring(0, 3)}`;
         }
       }
-      
+
       setInputValue(formatted);
       setHour(h);
-      // Store actual minute value (not rounded) when typing
       setMinute(m);
-      // Commit with seconds and milliseconds if provided
       commit(h, m, s, ms);
       return true;
     }
-    // Invalid - reset to current value
     setInputValue(displayStr);
     return false;
   };
 
   const handleInputBlur = () => {
-    // Validate and commit first, then set editing to false
-    // This ensures the value is committed before the useEffect runs
-    const wasValid = validateAndCommit(inputValue);
+    validateAndCommit(inputValue);
     setIsEditing(false);
-    // If validation failed, the input will be reset by validateAndCommit
-    // If validation succeeded, the value prop will update and the useEffect will sync it
   };
 
   const handleInputKeyDown = (e) => {
@@ -264,7 +240,6 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
           </div>
 
           <svg width={SIZE} height={SIZE} className="select-none" viewBox={`0 0 ${SIZE} ${SIZE}`}>
-            {/* Face */}
             <circle cx={CENTER} cy={CENTER} r={HOUR_RADIUS + 16} fill="#fafafa" stroke="#e5e7eb" strokeWidth="1" />
             <circle cx={CENTER} cy={CENTER} r={HOUR_RADIUS + 8} fill="white" stroke="#e5e7eb" strokeWidth="1" />
 
@@ -323,7 +298,6 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
               );
             })}
 
-            {/* Center dot */}
             <circle cx={CENTER} cy={CENTER} r={4} fill="#e5e7eb" />
           </svg>
         </div>
@@ -332,3 +306,4 @@ export default function ClockTimePicker({ value = '', onChange, label = 'Time', 
     </div>
   );
 }
+
